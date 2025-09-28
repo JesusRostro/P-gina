@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traductor de Documentos PDF</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Traductor de Documentos PDF</h1>
+        <p>Sube un archivo PDF para extraer su texto, traducirlo al español y descargarlo en un nuevo formato.</p>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="upload-area" class="upload-box">
+                <input type="file" id="file-input" accept=".pdf" hidden/>
+                <label for="file-input" class="upload-label">
+                    <img src="https://img.icons8.com/pastel-glyph/64/000000/upload-to-cloud.png" alt="Upload Icon"/>
+                    <p><strong>Haz clic para subir un archivo</strong> o arrástralo aquí.</p>
+                    <span>(Solo archivos .pdf)</span>
+                </label>
+            </div>
+
+            <div id="progress-section" class="hidden">
+                <p id="progress-label">Procesando archivo...</p>
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+                <p id="progress-percentage">0%</p>
+            </div>
+
+            <div id="results-section" class="hidden">
+                <div class="text-container">
+                    <h2>Texto Original Extraído</h2>
+                    <textarea id="original-text" readonly></textarea>
+                    <button class="copy-btn" data-target="original-text">Copiar Texto</button>
+                </div>
+                <div class="text-container">
+                    <h2>Texto Traducido al Español</h2>
+                    <textarea id="translated-text" readonly></textarea>
+                    <button class="copy-btn" data-target="translated-text">Copiar Texto</button>
+                </div>
+            </div>
+
+            <div id="download-section" class="hidden">
+                <button id="download-btn" disabled>Descargar PDF Traducido</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Desarrollado con ❤️ por Jules</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.5/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
