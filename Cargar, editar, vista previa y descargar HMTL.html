@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vista Previa HTML</title>
+    <style>
+        html,body{
+            height:100%;
+            margin:0;
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+            background:#f4f7f9;
+        }
+        h1{
+            margin:0;
+            padding:15px 0;
+            text-align:center;
+            color:#2c3e50;
+            font-size:1.5rem;
+        }
+        .toolbar{
+            display:flex;
+            justify-content:center;
+            gap:10px;
+            padding:0 10px 10px;
+            flex-wrap:wrap;
+        }
+        .toolbar button{
+            padding:6px 12px;
+            font-size:.9rem;
+            cursor:pointer;
+            border:1px solid #bbb;
+            border-radius:4px;
+            background:#fff;
+            transition:background .2s;
+        }
+        .toolbar button:hover{
+            background:#eef1f5;
+        }
+        .container{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            height:calc(100% - 105px);
+            padding:0 15px 15px;
+            gap:15px;
+            box-sizing:border-box;
+        }
+        .panel{
+            display:flex;
+            flex-direction:column;
+            background:#fff;
+            border:1px solid #ddd;
+            border-radius:8px;
+            overflow:hidden;
+            box-shadow:0 2px 4px rgba(0,0,0,.05);
+        }
+        .panel-header{
+            background:#eef1f5;
+            padding:10px 15px;
+            font-weight:bold;
+            font-size:.9em;
+            border-bottom:1px solid #ddd;
+        }
+        #htmlInput{
+            flex:1;
+            border:none;
+            resize:none;
+            padding:15px;
+            font-family:'Consolas','Monaco','Lucida Console',monospace;
+            font-size:14px;
+            line-height:1.5;
+            outline:none;
+        }
+        #previewPane{
+            width:100%;
+            height:100%;
+            border:none;
+        }
+        /* Ocultar el input de archivo */
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Vista Previa HTML</h1>
+
+    <div class="toolbar">
+        <button id="fullScrBtn">Ver en pantalla completa</button>
+        <button id="clearBtn">Limpiar / Revertir</button>
+        <button id="downloadBtn">Descargar .html</button>
+        <!-- Nuevo botón para cargar archivo -->
+        <button id="loadFileBtn">Cargar archivo HTML</button>
+    </div>
+
+    <!-- Input oculto para seleccionar archivos -->
+    <input type="file" id="fileInput" accept=".html,.htm">
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">Pega tu código HTML aquí:</div>
+            <textarea id="htmlInput" placeholder="Pega tu código aquí..."></textarea>
+        </div>
+        <div class="panel">
+            <div class="panel-header">Vista Previa:</div>
+            <iframe id="previewPane"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const htmlInput   = document.getElementById('htmlInput');
+        const previewPane = document.getElementById('previewPane');
+        const fullScrBtn  = document.getElementById('fullScrBtn');
+        const clearBtn    = document.getElementById('clearBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loadFileBtn = document.getElementById('loadFileBtn');
+        const fileInput   = document.getElementById('fileInput');
+
+        function updatePreview(){
+            const html = htmlInput.value;
+            const doc = previewPane.contentDocument || previewPane.contentWindow.document;
+            doc.open();
+            doc.write(html);
+            doc.close();
+        }
+        htmlInput.addEventListener('input', updatePreview);
+
+        fullScrBtn.addEventListener('click', () => {
+            const newWin = window.open('', '_blank', 'width=1000,height=700');
+            newWin.document.open();
+            newWin.document.write(htmlInput.value);
+            newWin.document.close();
+        });
+
+        clearBtn.addEventListener('click', () => {
+            htmlInput.value = '';
+            const doc = previewPane.contentDocument || previewPane.contentWindow.document;
+            doc.open();
+            doc.write('');
+            doc.close();
+        });
+
+        // Descargar con nombre personalizado
+        downloadBtn.addEventListener('click', () => {
+            let fileName = prompt('Nombre del archivo (sin .html):', 'index');
+            if (!fileName) return;
+            if (!fileName.toLowerCase().endsWith('.html')) fileName += '.html';
+
+            const blob = new Blob([htmlInput.value], { type: 'text/html' });
+            const url  = URL.createObjectURL(blob);
+            const a    = document.createElement('a');
+            a.href     = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // Nueva funcionalidad: Cargar archivo HTML
+        loadFileBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    htmlInput.value = e.target.result;
+                    updatePreview();
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        updatePreview();
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <title>Generador con renombrado</title>
+  <style>
+    body{font-family:system-ui;background:#f5f5f5;margin:0;padding:2rem;color:#333}
+    h1{font-size:1.3rem;margin:0 0 1rem}
+    section{background:#fff;border:1px solid #ddd;border-radius:6px;padding:1rem;margin-bottom:1.5rem}
+    textarea{width:100%;min-height:160px;font-family:monospace;border:1px solid #ccc;border-radius:4px;padding:.5rem;resize:vertical}
+    button{padding:.5rem 1rem;border:none;border-radius:4px;font-size:1rem;cursor:pointer}
+    .btn-primary{background:#0069d9;color:#fff}
+    label{display:block;margin:.8rem 0 .2rem;font-weight:600}
+    .row{display:flex;gap:.5rem;align-items:center}
+    .row input[type=text]{flex:1 1 140px;padding:.4rem;border:1px solid #bbb;border-radius:4px}
+  </style>
+</head>
+<body>
+
+  <!-- 1. Descarga simple -->
+  <section>
+    <h1>1) Descarga individual</h1>
+    <div class="row">
+      <label>Nombre archivo:</label>
+      <input type="text" id="singleName" value="index.html"/>
+    </div>
+    <textarea id="singleHtml" placeholder="Pega tu código HTML aquí…"></textarea>
+    <button class="btn-primary" onclick="downloadSingle()">Descargar</button>
+  </section>
+
+  <!-- 2. Generador de .zip -->
+  <section>
+    <h1>2) Generar carpeta comprimida</h1>
+
+    <!-- HTML -->
+    <label>HTML</label>
+    <div class="row">
+      <input type="text" id="zipHtmlName" value="index.html"/>
+    </div>
+    <textarea id="zipHtml" placeholder="Código HTML…"></textarea>
+
+    <!-- CSS -->
+    <label>CSS</label>
+    <div class="row">
+      <input type="text" id="zipCssName" value="styles.css"/>
+    </div>
+    <textarea id="zipCss" placeholder="Código CSS…"></textarea>
+
+    <!-- JS -->
+    <label>JavaScript</label>
+    <div class="row">
+      <input type="text" id="zipJsName" value="scripts.js"/>
+    </div>
+    <textarea id="zipJs" placeholder="Código JavaScript…"></textarea>
+
+    <button class="btn-primary" onclick="downloadZip()">Descargar .zip</button>
+  </section>
+
+  <!-- JSZip CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <script>
+    // 1. Descarga única con nombre personalizado
+    function downloadSingle() {
+      const html = document.getElementById('singleHtml').value || '<!doctype html><title>Empty</title>';
+      const filename = document.getElementById('singleName').value.trim() || 'index.html';
+      const blob = new Blob([html], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 2. Descarga .zip con nombres personalizados
+    function downloadZip() {
+      const zip = new JSZip();
+      zip.file(
+        document.getElementById('zipHtmlName').value.trim() || 'index.html',
+        document.getElementById('zipHtml').value || ''
+      );
+      zip.file(
+        document.getElementById('zipCssName').value.trim() || 'styles.css',
+        document.getElementById('zipCss').value || ''
+      );
+      zip.file(
+        document.getElementById('zipJsName').value.trim() || 'scripts.js',
+        document.getElementById('zipJs').value || ''
+      );
+
+      zip.generateAsync({type: 'blob'}).then(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'proyecto.zip';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Convertidor texto plano ↔ .html y otros</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:40px;background:#f7f7f7;color:#333}
+  h1{font-size:1.4em}
+  .box{background:#fff;border:1px solid #ccc;padding:25px;border-radius:6px;max-width:500px}
+  label{display:block;margin:.5em 0}
+  select,input[type=file]{width:100%;padding:.4em;font-size:1em}
+  button{margin-top:1em;padding:.6em 1.2em;font-size:1em}
+  small{color:#666}
+</style>
+</head>
+<body>
+
+<h1>Convertidor texto plano ↔ .html y otros</h1>
+
+<div class="box">
+  <!-- 1. Archivo origen -->
+  <label>1. Archivo origen:
+    <input type="file" id="fileInput">
+  </label>
+
+  <!-- 2. Extensión destino -->
+  <label>2. Extensión destino:
+    <select id="extSelect">
+      <option value="txt">.txt</option>
+      <option value="csv">.csv</option>
+      <option value="log">.log</option>
+      <option value="md">.md</option>
+      <option value="conf">.conf</option>
+      <option value="json">.json</option>
+      <option value="xml">.xml</option>
+      <option value="yaml">.yaml</option>
+      <option value="tex">.tex</option>
+      <option value="sh">.sh</option>
+      <option value="bat">.bat</option>
+      <option value="html">.html (envuelto en &lt;pre&gt;)</option>
+    </select>
+  </label>
+
+  <!-- Convertir -->
+  <button onclick="convertir()">Convertir y descargar</button>
+
+  <small>El contenido NO se modifica; solo cambia el formato.</small>
+</div>
+
+<script>
+function convertir() {
+  const fileInput = document.getElementById('fileInput');
+  const ext       = document.getElementById('extSelect').value;
+
+  if (!fileInput.files[0]) {
+    alert('Selecciona un archivo primero.');
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function (e) {
+    const contenidoOriginal = e.target.result;
+
+    let blob;
+    let nombre = file.name.replace(/\.[^/.]+$/, '') + '.' + ext;
+
+    if (ext === 'html') {
+      // Envolvemos el texto plano en <pre> sin escapar nada
+      const htmlContent =
+`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Texto convertido</title>
+<style>
+  body{margin:2em;font-family:Consolas,monospace;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<pre>` + contenidoOriginal + `</pre>
+</body>
+</html>`;
+      blob = new Blob([htmlContent], {type: 'text/html'});
+    } else if (file.name.toLowerCase().endsWith('.html') && ext === 'txt') {
+      // Extraemos el texto plano que está dentro de <body>...</body>
+      const bodyMatch = contenidoOriginal.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      let texto = bodyMatch ? bodyMatch[1] : contenidoOriginal;
+      // Quitamos tags HTML
+      texto = texto.replace(/<[^>]*>/g, '');
+      blob = new Blob([texto], {type: 'text/plain'});
+    } else {
+      // Cualquier otro caso: texto plano sin cambios
+      blob = new Blob([contenidoOriginal], {type: 'text/plain'});
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  reader.readAsText(file, 'UTF-8');
+}
+</script>
+
+</body>
+</html>

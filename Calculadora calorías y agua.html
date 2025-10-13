@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadoras Integradas - Evidencia Científica</title>
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --water: #4a90e2;
+            --glass: rgba(74, 144, 226, 0.3);
+            --bg: #f8f9fa;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+        .calculator {
+            margin: 30px auto;
+            max-width: 800px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: white;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .hydro-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .jug-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        #jug {
+            position: absolute;
+            width: 60px;
+            height: 200px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 5px 5px 20px 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            overflow: hidden;
+        }
+        #jug-handle {
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 0 20px 20px 0;
+            right: -22px;
+            top: 40px;
+        }
+        #jug-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(180deg, 
+                rgba(74,144,226,0.8) 0%, 
+                var(--water) 100%);
+            transition: height 0.5s ease;
+            border-radius: 0 0 5px 5px;
+        }
+        .glasses-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .glass {
+            position: relative;
+            width: 30px;
+            height: 40px;
+            border: 2px solid #333;
+            border-radius: 0 0 15px 15px;
+            background: white;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .glass::before {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 5px;
+            background: #333;
+            top: 0;
+            left: 20%;
+            border-radius: 0 0 5px 5px;
+        }
+        .glass-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(180deg, 
+                rgba(74,144,226,0.6) 0%, 
+                var(--water) 100%);
+            transition: height 0.5s ease;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin: 10px 0 5px;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s ease;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+        button:hover {
+            background: #3a56d4;
+            transform: translateY(-2px);
+        }
+        #results, #results-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+        .macro-chart {
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+        @media (max-width: 768px) {
+            .hydro-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Calculador Hídrico -->
+    <div class="calculator">
+        <h2>Calculador de Hidratación Diaria</h2>
+        <form id="hydro-form">
+            <div class="form-grid">
+                <div>
+                    <label>Peso (kg): <input type="number" id="hydro-weight" required></label>
+                </div>
+                <div>
+                    <label>Nivel de actividad:
+                        <select id="hydro-activity">
+                            <option value="1">Reposo</option>
+                            <option value="1.2">Ligero</option>
+                            <option value="1.5">Moderado</option>
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label>Factor de agresión:
+                        <select id="hydro-aggression">
+                            <option value="1">Ninguna</option>
+                            <option value="1.1">Cirugía menor</option>
+                            <option value="1.2">Politraumatismo</option>
+                            <option value="1.3">Sepsis</option>
+                            <option value="1.5">Quemaduras</option>
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label>Embarazo:
+                        <select id="hydro-pregnancy">
+                            <option value="0">No</option>
+                            <option value="100">Primer trimestre</option>
+                            <option value="250">Segundo/tercer trimestre</option>
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label>Lactancia:
+                        <select id="hydro-lactation">
+                            <option value="0">No</option>
+                            <option value="500">Sí</option>
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label>Edad (años): <input type="number" id="hydro-age"></label>
+                </div>
+                <div>
+                    <label>Condiciones especiales:
+                        <select id="hydro-conditions">
+                            <option value="0">Ninguna</option>
+                            <option value="100">Fiebre</option>
+                            <option value="200">Diarrea/Vómitos</option>
+                            <option value="300">Ambiente caluroso</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <button type="button" onclick="calculateHydration()">Calcular</button>
+        </form>
+        <div id="results" style="display: none;">
+            <h3>Resultado: <span id="liters">0 ml</span></h3>
+            <div class="jug-container">
+                <div id="jug">
+                    <div id="jug-fill"></div>
+                    <div id="jug-handle"></div>
+                </div>
+            </div>
+            <div class="glasses-container" id="glasses"></div>
+        </div>
+    </div>
+
+    <!-- Calculadora de Calorías -->
+    <div class="calculator">
+        <h2>Calculadora de Calorías Diarias</h2>
+        <form id="calculator-form">
+            <div class="form-grid">
+                <div>
+                    <label>Edad*: <input type="number" id="age" required></label>
+                    <span id="age-error" class="error"></span>
+                </div>
+                <div>
+                    <label>Sexo*:
+                        <select id="gender" required>
+                            <option value="">Seleccionar</option>
+                            <option value="male">Hombre</option>
+                            <option value="female">Mujer</option>
+                        </select>
+                    </label>
+                    <span id="gender-error" class="error"></span>
+                </div>
+                <div>
+                    <label>Peso (kg)*: <input type="number" id="weight" required></label>
+                    <span id="weight-error" class="error"></span>
+                </div>
+                <div>
+                    <label>Altura (cm)*: <input type="number" id="height" required></label>
+                    <span id="height-error" class="error"></span>
+                </div>
+                <div>
+                    <label>Nivel de Actividad*:
+                        <select id="activity" required>
+                            <option value="">Seleccionar</option>
+                            <option value="1.2">Sedentario</option>
+                            <option value="1.375">Ligero</option>
+                            <option value="1.55">Moderado</option>
+                            <option value="1.725">Activo</option>
+                            <option value="1.9">Muy Activo</option>
+                        </select>
+                    </label>
+                    <span id="activity-error" class="error"></span>
+                </div>
+                <div>
+                    <label>Objetivo*:
+                        <select id="goal" required>
+                            <option value="">Seleccionar</option>
+                            <option value="-0.2">Perder peso</option>
+                            <option value="0">Mantener peso</option>
+                            <option value="0.1">Ganar peso</option>
+                        </select>
+                    </label>
+                    <span id="goal-error" class="error"></span>
+                </div>
+            </div>
+            <button type="submit">Calcular</button>
+        </form>
+        <div id="results-container" style="display: none;">
+            <div>BMR: <span id="bmr">- kcal</span></div>
+            <div>TDEE: <span id="tdee">- kcal</span></div>
+            <div>Calorías Diarias: <span id="daily-calories">- kcal</span></div>
+            <div><strong>Distribución de Macronutrientes</strong></div>
+            <div>Carbohidratos: <span id="carbs">-g</span></div>
+            <div>Proteínas: <span id="protein">-g</span></div>
+            <div>Grasas: <span id="fat">-g</span></div>
+            <div class="macro-chart">
+                <canvas id="macroChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // CALCULADOR HÍDRICO
+        function calculateHydration() {
+            const weight = parseFloat(document.getElementById('hydro-weight').value);
+            const activity = parseFloat(document.getElementById('hydro-activity').value);
+            const aggression = parseFloat(document.getElementById('hydro-aggression').value);
+            const pregnancy = parseInt(document.getElementById('hydro-pregnancy').value);
+            const lactation = parseInt(document.getElementById('hydro-lactation').value);
+            const age = parseInt(document.getElementById('hydro-age').value) || 0;
+            const conditions = parseInt(document.getElementById('hydro-conditions').value);
+
+            let base = weight * 30;
+            let adjusted = base * activity * aggression;
+
+            let elderlyAdjustment = 0;
+            if (age >= 75) {
+                const decades = Math.floor((age - 75) / 10) + 1;
+                elderlyAdjustment = adjusted * 0.02 * decades;
+            }
+
+            let total = adjusted + pregnancy + lactation - elderlyAdjustment + conditions;
+
+            // ✅ Límite de 3 litros eliminado para casos clínicos reales
+
+            document.getElementById('liters').textContent = `${(total / 1000).toFixed(1)} L`;
+            document.getElementById('jug-fill').style.height = `${Math.min(total / 5000, 1) * 100}%`;
+
+            const glassesContainer = document.getElementById('glasses');
+            glassesContainer.innerHTML = '';
+            const glasses = Math.ceil(total / 250);
+
+            for (let i = 0; i < glasses; i++) {
+                const glass = document.createElement('div');
+                glass.className = 'glass';
+                const fill = document.createElement('div');
+                fill.className = 'glass-fill';
+                fill.style.height = '100%';
+                glass.appendChild(fill);
+                glassesContainer.appendChild(glass);
+            }
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // CALCULADORA DE CALORÍAS
+        let macroChart;
+        const form = document.getElementById('calculator-form');
+        const resultsContainer = document.getElementById('results-container');
+
+        window.addEventListener('load', () => {
+            const savedData = localStorage.getItem('calculatorData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                Object.keys(data).forEach(key => {
+                    const input = document.getElementById(key);
+                    if (input) input.value = data[key];
+                });
+            }
+        });
+
+        form.addEventListener('input', () => {
+            const formData = {
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                activity: document.getElementById('activity').value,
+                goal: document.getElementById('goal').value
+            };
+            localStorage.setItem('calculatorData', JSON.stringify(formData));
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!validateForm()) return;
+
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = parseFloat(document.getElementById('goal').value);
+
+            let bmr;
+            if (gender === 'male') {
+                bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+            } else {
+                bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+            }
+
+            const tdee = bmr * activity;
+            const adjusted = tdee * (1 + goal);
+
+            // ✅ Distribución de macronutrientes ajustada por objetivo
+            let carbRatio, proteinRatio, fatRatio;
+            if (goal < 0) {
+                carbRatio = 0.40;
+                proteinRatio = 0.35;
+                fatRatio = 0.25;
+            } else if (goal > 0) {
+                carbRatio = 0.50;
+                proteinRatio = 0.30;
+                fatRatio = 0.20;
+            } else {
+                carbRatio = 0.45;
+                proteinRatio = 0.30;
+                fatRatio = 0.25;
+            }
+
+            const carbsCalories = adjusted * carbRatio;
+            const proteinCalories = adjusted * proteinRatio;
+            const fatCalories = adjusted * fatRatio;
+
+            const carbsGrams = Math.round(carbsCalories / 4);
+            const proteinGrams = Math.round(proteinCalories / 4);
+            const fatGrams = Math.round(fatCalories / 9);
+
+            document.getElementById('bmr').textContent = `${Math.round(bmr)} kcal`;
+            document.getElementById('tdee').textContent = `${Math.round(tdee)} kcal`;
+            document.getElementById('daily-calories').textContent = `${Math.round(adjusted)} kcal`;
+            document.getElementById('carbs').textContent = carbsGrams;
+            document.getElementById('protein').textContent = proteinGrams;
+            document.getElementById('fat').textContent = fatGrams;
+
+            updateChart([carbsGrams, proteinGrams, fatGrams]);
+            resultsContainer.style.display = 'block';
+        });
+
+        function validateForm() {
+            let valid = true;
+            const fields = [
+                { id: 'age', min: 15, max: 120 },
+                { id: 'weight', min: 30, max: 300 },
+                { id: 'height', min: 100, max: 250 }
+            ];
+
+            document.querySelectorAll('.error').forEach(e => e.textContent = '');
+
+            fields.forEach(({ id, min, max }) => {
+                const input = document.getElementById(id);
+                const error = document.getElementById(`${id}-error`);
+                if (input.value === '') {
+                    error.textContent = 'Campo obligatorio';
+                    valid = false;
+                } else if (input.value < min || input.value > max) {
+                    error.textContent = `Valor fuera de rango (${min}-${max})`;
+                    valid = false;
+                }
+            });
+
+            ['gender', 'activity', 'goal'].forEach(id => {
+                if (document.getElementById(id).value === '') {
+                    document.getElementById(`${id}-error`).textContent = 'Seleccione una opción';
+                    valid = false;
+                }
+            });
+
+            return valid;
+        }
+
+        function updateChart(data) {
+            if (macroChart) macroChart.destroy();
+            const ctx = document.getElementById('macroChart').getContext('2d');
+            macroChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Carbohidratos', 'Proteínas', 'Grasas'],
+                    datasets: [{
+                        label: 'Distribución (%)',
+                        data: data.map((v, i) => {
+                            const total = data.reduce((a, b) => a + b, 0);
+                            return Math.round((v / total) * 100);
+                        }),
+                        backgroundColor: 'rgba(74, 108, 247, 0.2)',
+                        borderColor: 'var(--primary)',
+                        pointBackgroundColor: 'var(--primary)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
